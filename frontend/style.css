@@ -1,0 +1,201 @@
+/* ===== 基础重置 ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    min-height: 100vh;
+    padding-bottom: 40px;
+}
+
+/* ===== 头部 ===== */
+header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #fff;
+    padding: 20px 30px 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+
+header h1 { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+
+.stats-bar {
+    display: flex; flex-wrap: wrap; gap: 10px 24px;
+    font-size: 14px; margin-bottom: 10px;
+}
+.stats-bar span { opacity: 0.9; }
+.stats-bar strong { color: #fff; opacity: 1; }
+.stat-fault { color: #ff6b6b !important; }
+
+/* ===== 模式切换标签 ===== */
+.mode-tabs { display: flex; gap: 4px; }
+.tab {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.7);
+    border: none; padding: 8px 18px; border-radius: 8px 8px 0 0;
+    cursor: pointer; font-size: 14px; transition: 0.2s;
+}
+.tab:hover { background: rgba(255,255,255,0.15); color: #fff; }
+.tab.active { background: #f0f2f5; color: #1a1a2e; font-weight: 600; }
+
+/* ===== 算法切换 ===== */
+.algo-switch {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 12px; font-size: 14px; color: #495057;
+}
+.algo-btn {
+    padding: 6px 16px; border: 2px solid #dee2e6; border-radius: 6px;
+    background: #fff; cursor: pointer; font-size: 13px; font-weight: 600;
+    transition: 0.15s; color: #495057;
+}
+.algo-btn:hover { border-color: #1a1a2e; color: #1a1a2e; }
+.algo-btn.active { border-color: #1a1a2e; background: #1a1a2e; color: #fff; }
+
+/* ===== 种子输入和运行按钮 ===== */
+.seed-group {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-left: 12px;
+}
+.seed-input {
+    width: 70px; padding: 4px 8px; border: 1px solid #dee2e6;
+    border-radius: 4px; font-size: 13px; text-align: center;
+}
+.btn-primary {
+    padding: 6px 16px; background: #1a1a2e; color: #fff;
+    border: none; border-radius: 6px; cursor: pointer;
+    font-size: 13px; font-weight: 600; transition: 0.15s;
+}
+.btn-primary:hover { background: #16213e; }
+.btn-primary:active { background: #0f1a2e; }
+
+/* ===== 主内容 ===== */
+main { max-width: 1200px; margin: 16px auto; padding: 0 16px; }
+.view { display: none; }
+.view.active { display: block; }
+
+.panel {
+    background: #fff; border-radius: 10px; padding: 16px 20px;
+    margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.panel h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; color: #333; }
+
+/* ===== 顶部：内存块 + 步骤详情 ===== */
+.top-section { display: flex; gap: 14px; margin-bottom: 14px; }
+.memory-panel { flex: 0 0 320px; }
+.detail-panel { flex: 1; }
+
+/* ===== 内存块 ===== */
+.memory-frames { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.frame {
+    width: 70px; height: 80px; border-radius: 8px;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; font-size: 13px; font-weight: 600;
+    border: 2px solid #dee2e6; transition: 0.3s;
+    background: #f8f9fa; color: #adb5bd;
+}
+.frame.occupied {
+    background: #e3fafc; border-color: #15aabf; color: #0b7285;
+}
+.frame.fault {
+    background: #fff5f5; border-color: #ff6b6b; color: #c92a2a;
+    animation: flashFault 0.6s ease;
+}
+.frame.hit {
+    background: #ebfbee; border-color: #2f9e44; color: #2f9e44;
+}
+.frame.replaced {
+    background: #e9ecef; border-color: #868e96; color: #868e96;
+    opacity: 0.6; transition: opacity 0.5s;
+}
+@keyframes flashFault {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+}
+
+.frame .page-label { font-size: 22px; font-weight: 700; }
+.frame .frame-label { font-size: 11px; opacity: 0.7; margin-top: 4px; }
+
+/* ===== 步骤详情 ===== */
+.step-detail { min-height: 80px; }
+.detail-placeholder { color: #adb5bd; font-size: 14px; padding: 20px 0; text-align: center; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+.detail-item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #f1f3f5; font-size: 14px; }
+.detail-item .label { color: #868e96; }
+.detail-item .value { font-weight: 600; color: #1a1a2e; }
+.detail-item .value.fault { color: #e03131; }
+.detail-item .value.hit { color: #2f9e44; }
+
+/* ===== 控制按钮 ===== */
+.controls {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid #f1f3f5;
+}
+.controls button {
+    width: 36px; height: 32px; border: 1px solid #dee2e6;
+    border-radius: 6px; background: #fff; cursor: pointer;
+    font-size: 14px; transition: 0.15s;
+}
+.controls button:hover { background: #e9ecef; border-color: #adb5bd; }
+.controls button:active { background: #dee2e6; }
+.speed-label { margin-left: 12px; font-size: 13px; color: #868e96; }
+.controls input[type="range"] { width: 100px; }
+#speed-value, #compare-speed-value { font-size: 13px; color: #495057; min-width: 45px; }
+
+/* ===== 图表 ===== */
+.chart-panel canvas { display: block; width: 100%; height: auto; background: #fafbfc; border-radius: 6px; }
+
+/* ===== 日志表格 ===== */
+.log-table-wrap {
+    max-height: 360px; overflow-y: auto; border: 1px solid #e9ecef; border-radius: 6px;
+}
+.log-table-wrap table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.log-table-wrap thead { position: sticky; top: 0; z-index: 1; }
+.log-table-wrap th {
+    background: #f8f9fa; padding: 8px 10px; text-align: left;
+    border-bottom: 2px solid #dee2e6; font-weight: 600; color: #495057; white-space: nowrap;
+}
+.log-table-wrap td { padding: 6px 10px; border-bottom: 1px solid #f1f3f5; }
+.log-table-wrap tr:hover td { background: #f8f9fa; }
+.log-table-wrap tr.active-row td { background: #fff3bf !important; font-weight: 600; }
+.log-table-wrap tr.fault-row td { color: #c92a2a; }
+
+/* ===== 对比视图 ===== */
+.compare-hint {
+    background: #fff3bf; border: 1px solid #fab005; border-radius: 10px;
+    padding: 16px 20px; margin-bottom: 14px; font-size: 14px;
+}
+.compare-hint code { background: #fff; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.compare-col {
+    background: #fff; border-radius: 10px; padding: 16px 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.compare-col h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+.compare-col .memory-frames { justify-content: center; }
+.compare-col .frame { width: 60px; height: 70px; }
+.compare-col .frame .page-label { font-size: 18px; }
+
+.compare-stats { margin-top: 12px; font-size: 13px; }
+.compare-stats div { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #f1f3f5; }
+.compare-controls { justify-content: center; }
+
+/* ===== 底部加载控制 ===== */
+.load-controls {
+    max-width: 1200px; margin: 0 auto; padding: 0 16px;
+    display: flex; align-items: center; gap: 10px; font-size: 14px;
+}
+.btn-load {
+    background: #1a1a2e; color: #fff; border: none; padding: 8px 16px;
+    border-radius: 6px; cursor: pointer; font-size: 13px; transition: 0.15s;
+}
+.btn-load:hover { background: #16213e; }
+#load-status { color: #868e96; font-size: 13px; }
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+    .top-section { flex-direction: column; }
+    .memory-panel { flex: auto; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .stats-bar { gap: 6px 14px; font-size: 13px; }
+}

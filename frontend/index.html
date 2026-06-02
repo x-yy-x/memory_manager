@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>请求调页存储管理方式模拟</title>
+    <link rel="stylesheet" href="/frontend/style.css">
+</head>
+<body>
+    <header>
+        <h1>请求调页存储管理方式模拟</h1>
+        <div id="stats-bar" class="stats-bar">
+            <span>算法: <strong id="algo-name">—</strong></span>
+            <span>种子: <strong id="seed-name">—</strong></span>
+            <span>指令: <strong id="stat-total">0</strong></span>
+            <span>缺页: <strong id="stat-faults" class="stat-fault">0</strong></span>
+            <span id="stat-fault-rate-wrap">缺页率: <strong id="stat-fault-rate">0%</strong></span>
+            <span>命中率: <strong id="stat-hit-rate">0%</strong></span>
+        </div>
+
+        <div class="mode-tabs">
+            <button id="tab-single" class="tab active" onclick="switchMode('single')">单算法视图</button>
+            <button id="tab-compare" class="tab" onclick="switchMode('compare')">算法对比</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- ===== 单算法视图 ===== -->
+        <div id="view-single" class="view active">
+            <div class="algo-switch">
+                <span>算法：</span>
+                <button class="algo-btn active" data-algo="fifo" onclick="changeAlgorithm('fifo')">FIFO</button>
+                <button class="algo-btn" data-algo="lru" onclick="changeAlgorithm('lru')">LRU</button>
+                <span id="server-controls" class="seed-group" style="display:none;">
+                    <label>种子 <input type="number" id="seed-input" value="42" min="0" class="seed-input"></label>
+                    <button onclick="runServer()" class="btn-primary" title="运行模拟">▶ 运行</button>
+                </span>
+            </div>
+            <div class="top-section">
+                <!-- 左侧：内存块 -->
+                <div class="panel memory-panel">
+                    <h3>内存块状态 <span id="step-indicator-single">(—/—)</span></h3>
+                    <div id="memory-frames-single" class="memory-frames">
+                        <div class="frame empty">空闲</div>
+                        <div class="frame empty">空闲</div>
+                        <div class="frame empty">空闲</div>
+                        <div class="frame empty">空闲</div>
+                    </div>
+                </div>
+
+                <!-- 右侧：当前步骤详情 -->
+                <div class="panel detail-panel">
+                    <h3 id="detail-title-single">当前步骤</h3>
+                    <div id="step-detail-single" class="step-detail">
+                        <div class="detail-placeholder">加载数据后显示</div>
+                    </div>
+                    <div class="controls">
+                        <button id="btn-first" onclick="goFirst()" title="第一步">⏮</button>
+                        <button id="btn-prev" onclick="prevStep()" title="上一步">◀</button>
+                        <button id="btn-play" onclick="togglePlay()" title="自动播放">▶</button>
+                        <button id="btn-next" onclick="nextStep()" title="下一步">▶</button>
+                        <button id="btn-last" onclick="goLast()" title="最后一步">⏭</button>
+                        <span class="speed-label">速度:</span>
+                        <input type="range" id="speed-slider" min="50" max="2000" value="500" step="50"
+                               oninput="setSpeed(this.value)">
+                        <span id="speed-value">500ms</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 缺页率趋势图 -->
+            <div class="panel chart-panel">
+                <h3>缺页率变化趋势</h3>
+                <canvas id="chart-single" width="900" height="200"></canvas>
+            </div>
+
+            <!-- 执行日志 -->
+            <div class="panel log-panel">
+                <h3>执行日志</h3>
+                <div class="log-table-wrap">
+                    <table id="log-table-single">
+                        <thead>
+                            <tr>
+                                <th>步骤</th>
+                                <th>指令</th>
+                                <th>来源</th>
+                                <th>页号</th>
+                                <th>偏移</th>
+                                <th>状态</th>
+                                <th>内存块</th>
+                                <th>物理地址</th>
+                                <th>置换</th>
+                                <th>累计缺页</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 对比视图 ===== -->
+        <div id="view-compare" class="view">
+            <div class="compare-hint" id="compare-hint">
+                <p id="compare-hint-text">请先运行对比模式生成数据</p>
+                <p>
+                    <span id="compare-server-controls" style="display:none;">
+                        种子 <input type="number" id="compare-seed-input" value="42" min="0" class="seed-input">
+                        <button id="run-compare-btn" class="btn-load" onclick="loadComparisonData()">▶ 运行对比</button>
+                    </span>
+                    <span id="compare-file-controls">
+                        <code>java Main --compare --seed 42</code> 生成 JSON 后
+                        <button id="load-compare-btn" class="btn-load" onclick="loadComparisonData()">重新加载对比数据</button>
+                    </span>
+                </p>
+            </div>
+            <div class="compare-grid" id="compare-grid">
+                <div class="compare-col">
+                    <h3>FIFO <span id="compare-step-fifo">(—)</span></h3>
+                    <div id="memory-frames-fifo" class="memory-frames"></div>
+                    <div id="compare-stats-fifo" class="compare-stats"></div>
+                </div>
+                <div class="compare-col">
+                    <h3>LRU <span id="compare-step-lru">(—)</span></h3>
+                    <div id="memory-frames-lru" class="memory-frames"></div>
+                    <div id="compare-stats-lru" class="compare-stats"></div>
+                </div>
+            </div>
+
+            <!-- 对比趋势图 -->
+            <div class="panel chart-panel">
+                <h3>缺页率对比趋势</h3>
+                <canvas id="chart-compare" width="900" height="220"></canvas>
+            </div>
+
+            <!-- 对比控制 -->
+            <div class="controls compare-controls">
+                <button onclick="compareGoFirst()">⏮</button>
+                <button onclick="comparePrevStep()">◀</button>
+                <button id="btn-compare-play" onclick="toggleComparePlay()">▶</button>
+                <button onclick="compareNextStep()">▶</button>
+                <button onclick="compareGoLast()">⏭</button>
+                <span class="speed-label">速度:</span>
+                <input type="range" id="compare-speed-slider" min="50" max="2000" value="500" step="50"
+                       oninput="compareSpeed = +this.value; document.getElementById('compare-speed-value').textContent = this.value + 'ms'">
+                <span id="compare-speed-value">500ms</span>
+            </div>
+        </div>
+    </main>
+
+    <div class="load-controls" id="file-controls">
+        <label>加载 JSON：</label>
+        <button onclick="loadSingleData()" class="btn-load">加载 simulation-result.json</button>
+        <span id="load-status"></span>
+    </div>
+
+    <script src="/frontend/app.js"></script>
+</body>
+</html>
